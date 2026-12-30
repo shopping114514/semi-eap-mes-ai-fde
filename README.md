@@ -30,9 +30,16 @@ flowchart LR
 - **人机边界清晰的 AI 初筛**：确定性规则负责硬性红线校验，大模型 + 历史故障 RAG 负责日志摘要与 Top-3 根因推荐，严禁 AI 越权下发控机指令。
 - **现场知识反哺闭环**：工程师确认一次根因后，一键将“报文特征 + 根因 + 处理 SOP”沉淀为可复用案例，下一个客户直接命中。
 
-## 运行效果预览
+## 运行效果预览与 UI 优化前后对比
 
-![Semi-EAP-MES-AI-FDE Web Console](docs/screenshots/demo.png)
+> **设计调性**：参考 **Palantir Foundry / ISA-101 工业控制室 HMI** 规范，从 v1.0 开发者 raw JSON 调试台迭代为面向一线产线工程师的深炭灰诊断控制台。
+> - **视觉分层**：用深炭灰多层级表面替代纯黑/高亮刺眼配色，顶部常驻规则引擎在线状态与 `AI AUTO-CONTROL: LOCKED OFF` 安全锁标识；
+> - **去 raw JSON 化**：将 HSMS 10 字节头拆解为 4 张结构化指标卡（指令、方向、Session/W-Bit、告警码），配合语法高亮的 SECS-II `<L[3]>` 递归消息树；
+> - **语义色彩克制**：仅在 `CRITICAL` 告警和异常红线处使用警示红/琥珀色，提升产线高压排障时的第一眼信噪比。
+
+| 优化前（v1.0 MVP 调试台） | 优化后（v2.0 工业控制室 HMI 风格） |
+| :---: | :---: |
+| ![Before v1.0](docs/screenshots/demo_v1_before.png) | ![After v2.0](docs/screenshots/demo.png) |
 
 ## 快速开始
 
