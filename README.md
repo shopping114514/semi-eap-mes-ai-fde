@@ -30,6 +30,10 @@ flowchart LR
 - **人机边界清晰的 AI 初筛**：确定性规则负责硬性红线校验，大模型 + 历史故障 RAG 负责日志摘要与 Top-3 根因推荐，严禁 AI 越权下发控机指令。
 - **现场知识反哺闭环**：工程师确认一次根因后，一键将“报文特征 + 根因 + 处理 SOP”沉淀为可复用案例，下一个客户直接命中。
 
+## 运行效果预览
+
+![Semi-EAP-MES-AI-FDE Web Console](docs/screenshots/demo.png)
+
 ## 快速开始
 
 ```bash
