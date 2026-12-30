@@ -1,0 +1,20 @@
+[project]
+name = "semi-eap-mes-ai-fde"
+version = "0.1.0"
+description = "半导体 EAP/MES 智能报文解析、过站追溯与 AI 异常初筛平台"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "openai>=1.55.0",
+    "httpx>=0.27.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
