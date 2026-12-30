@@ -1,7 +1,7 @@
 [project]
 name = "semi-eap-mes-ai-fde"
 version = "0.1.0"
-description = "半导体 EAP/MES 智能报文解析、过站追溯与 AI 异常初筛平台"
+description = "半导体 EAP/MES 智能报文解析、过站追溯与 AI 异常初筛平台（WorkBuddy Edition）"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -18,3 +18,7 @@ dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

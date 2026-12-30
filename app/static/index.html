@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semi-EAP-MES-AI-FDE · WorkBuddy Edition</title>
+<style>
+  :root {
+    --bg: #f2f5fa; --panel: #ffffff; --ink: #16213e; --muted: #64748b;
+    --line: #dbe3f0; --primary: #1d4ed8; --primary-soft: #e8f0fe;
+    --danger: #dc2626; --danger-soft: #fef2f2; --ok: #15803d; --ok-soft: #f0fdf4;
+    --warn: #b45309; --warn-soft: #fffbeb;
+    --mono: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .topbar { background: linear-gradient(105deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 20px; letter-spacing: .3px; }
+  .brand p { margin: 2px 0 0; color: #bfdbfe; font-size: 12px; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .edition-badge { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1e1b4b; font-weight: 800; font-size: 13px; letter-spacing: .4px; padding: 7px 14px; border-radius: 999px; box-shadow: 0 2px 10px rgba(245,158,11,.35); white-space: nowrap; }
+  .mode-badge { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); color: #e0f2fe; padding: 6px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  .tabs { background: #fff; border-bottom: 1px solid var(--line); padding: 0 28px; display: flex; gap: 4px; overflow-x: auto; }
+  .tab-btn { border: 0; background: transparent; padding: 14px 18px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  main { max-width: 1440px; margin: 0 auto; padding: 22px 28px 48px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
+  .grid2-even { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .grid2, .grid2-even { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,23,42,.04); margin-bottom: 18px; }
+  .card h2 { margin: 0 0 4px; font-size: 16px; }
+  .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+  .section-title { font-size: 13px; font-weight: 700; color: var(--ink); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ""; width: 3px; height: 14px; background: var(--primary); border-radius: 2px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
+  input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 13px; color: var(--ink); background: #fff; font-family: inherit; }
+  textarea.mono, input.mono { font-family: var(--mono); font-size: 12px; }
+  textarea { resize: vertical; min-height: 116px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row > input, .row > select { flex: 1; min-width: 130px; }
+  .btn { border: 0; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--primary); color: #fff; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background: #eef2ff; color: var(--primary); border: 1px solid #c7d2fe; }
+  .btn.warn { background: var(--warn); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
+  .sample-list { display: flex; flex-direction: column; gap: 8px; }
+  .sample-btn { text-align: left; border: 1px solid var(--line); background: #fafcff; border-radius: 9px; padding: 10px 12px; cursor: pointer; width: 100%; }
+  .sample-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .sample-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+  .sample-btn strong { display: block; font-size: 13px; }
+  .sample-btn small { color: var(--muted); font-size: 11px; display: block; margin-top: 2px; }
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; margin: 2px 4px 2px 0; font-family: var(--mono); }
+  .chip.blue { background: var(--primary-soft); color: var(--primary); }
+  .chip.red { background: var(--danger-soft); color: var(--danger); }
+  .chip.green { background: var(--ok-soft); color: var(--ok); }
+  .chip.amber { background: var(--warn-soft); color: var(--warn); }
+  .chip.gray { background: #f1f5f9; color: var(--muted); }
+  .status-banner { padding: 11px 14px; border-radius: 9px; font-weight: 700; font-size: 13px; margin-bottom: 12px; }
+  .status-banner.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid #bbf7d0; }
+  .status-banner.bad { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+  .status-banner.info { background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe; }
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  .kv { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .kv .k { font-size: 11px; color: var(--muted); }
+  .kv .v { font-size: 13px; font-weight: 700; word-break: break-all; }
+  .codebox { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 11px 13px; font-family: var(--mono); font-size: 12px; word-break: break-all; white-space: pre-wrap; max-height: 190px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; background: #f8fafc; white-space: nowrap; }
+  td.mono, th.mono { font-family: var(--mono); }
+  .timeline { position: relative; padding-left: 24px; margin: 10px 0; }
+  .timeline::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+  .tl-item { position: relative; padding: 9px 12px; margin-bottom: 9px; border: 1px solid var(--line); border-radius: 9px; background: #fafcff; }
+  .tl-item::before { content: ""; position: absolute; left: -21px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); border: 2px solid #fff; box-shadow: 0 0 0 2px var(--primary-soft); }
+  .tl-item.missing { border: 1px dashed var(--danger); background: var(--danger-soft); }
+  .tl-item.missing::before { background: var(--danger); box-shadow: 0 0 0 2px #fecaca; }
+  .tl-item.alarm { border-left: 4px solid var(--warn); }
+  .tl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tl-title { font-weight: 700; font-size: 13px; }
+  .tl-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .cause-card { border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; margin-bottom: 9px; background: #fafcff; }
+  .cause-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .conf-bar { width: 110px; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .conf-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+  .cause-evidence { color: var(--muted); font-size: 11px; margin-top: 5px; }
+  .cause-sop { font-size: 12px; margin-top: 6px; color: #334155; }
+  ol.steps { margin: 8px 0 0; padding-left: 20px; font-size: 12px; }
+  ol.steps li { margin-bottom: 4px; }
+  .policy { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 9px; padding: 10px 13px; font-size: 12px; font-weight: 700; margin-top: 10px; }
+  .scroll { overflow-x: auto; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); font-size: 12px; padding: 12px 0; }
+  #toast { position: fixed; right: 22px; bottom: 22px; z-index: 99; max-width: 420px; padding: 11px 16px; border-radius: 9px; color: #fff; font-weight: 600; font-size: 13px; box-shadow: 0 8px 24px rgba(15,23,42,.2); display: none; }
+  #toast.ok { background: var(--ok); }
+  #toast.bad { background: var(--danger); }
+  #toast.info { background: var(--primary); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Semi-EAP-MES-AI-FDE</h1>
+    <p>半导体 EAP / MES 智能报文解析、过站追溯与 AI 异常初筛平台 · 零 Docker / 确定性规则 + 人机协同</p>
+  </div>
+  <div class="header-right">
+    <span id="modeBadge" class="mode-badge">检查服务中…</span>
+    <span class="edition-badge">WorkBuddy Edition</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="eap">① EAP 报文拆包</button>
+  <button class="tab-btn" data-tab="mes">② MES 芯片反向追溯</button>
+  <button class="tab-btn" data-tab="ai">③ AI 异常初筛与案例沉淀</button>
+  <button class="tab-btn" data-tab="kb">④ 历史案例库</button>
+</nav>
+
+<main>
+  <!-- ============ ① EAP 报文拆包 ============ -->
+  <section id="tab-eap" class="tab-panel active">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <h2>典型现场报文样例</h2>
+          <p class="sub">点击一键加载 5 个 HSMS / SECS-II / EAP 日志样例（含正常心跳、告警、事件上报、T3 超时、畸形截断）</p>
+          <div id="sampleList" class="sample-list"></div>
+        </div>
+        <div class="card">
+          <h2>原始报文 / 日志输入</h2>
+          <p class="sub">支持标准 HSMS 十六进制帧（4 字节长度 + 10 字节头 + SECS-II 体）或文本格式 EAP 日志</p>
+          <label for="eapRaw">RAW HEX / EAP LOG</label>
+          <textarea id="eapRaw" class="mono" spellcheck="false"></textarea>
+          <div class="row" style="margin-top:12px">
+            <input id="eapEqp" placeholder="可选机台号（如 ATE-03）" value="ATE-03">
+            <button class="btn" id="btnParse">执行确定性拆包</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>确定性规则解析结果</h2>
+        <p class="sub">格式校验、字节长度、T3/T6 超时、S5F1 告警置位均由 Python 规则引擎完成，不经过 AI</p>
+        <div id="parseResult"><div class="empty">加载样例后点击「执行确定性拆包」查看结果。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ② MES 芯片反向追溯 ============ -->
+  <section id="tab-mes" class="tab-panel">
+    <div class="card">
+      <h2>按芯片号一键反向追溯</h2>
+      <p class="sub">串联 WorkOrder → Lot → Die（晶圆坐标）→ 过站时间轴 → 同机台 ±5 分钟 EAP 告警</p>
+      <div class="row">
+        <input id="traceDie" class="mono" value="DIE-2026-00042" placeholder="如 DIE-2026-00042">
+        <button class="btn" id="btnTrace">一键反向追溯</button>
+        <button class="btn ghost sm" data-die="DIE-2026-00042">00042（漏焊线+ATE告警）</button>
+        <button class="btn ghost sm" data-die="DIE-2026-00017">00017（漏塑封+WB告警）</button>
+        <button class="btn ghost sm" data-die="DIE-2026-00031">00031（DA告警）</button>
+        <button class="btn ghost sm" data-die="DIE-2026-00001">00001（正常）</button>
+      </div>
+      <div id="traceResult" style="margin-top:16px"></div>
+    </div>
+    <div class="card">
+      <h2>MES 过站防呆验证（确定性强拦截）</h2>
+      <p class="sub">标准工艺路线：DIE_ATTACH(1) → WIRE_BOND(2) → MOLDING(3) → ATE_TEST(4) → PACKING(5)；跳过前置工序必然被拦截并返回缺失工序</p>
+      <div class="grid2-even">
+        <div>
+          <div class="row">
+            <input id="trackLot" class="mono" placeholder="LOT-2026-005">
+            <input id="trackDie" class="mono" placeholder="DIE-2026-00042">
+          </div>
+          <div class="row" style="margin-top:8px">
+            <select id="trackStep">
+              <option value="WIRE_BOND">WIRE_BOND（焊线）</option>
+              <option value="MOLDING">MOLDING（塑封）</option>
+              <option value="ATE_TEST">ATE_TEST（测试）</option>
+              <option value="PACKING">PACKING（包装）</option>
+              <option value="DIE_ATTACH">DIE_ATTACH（固晶）</option>
+            </select>
+            <select id="trackEqp">
+              <option value="DA-02">DA-02（固晶机）</option>
+              <option value="WB-01">WB-01（焊线机）</option>
+              <option value="MD-01">MD-01（塑封机）</option>
+              <option value="ATE-03" selected>ATE-03（测试机）</option>
+              <option value="PK-01">PK-01（包装机）</option>
+            </select>
+          </div>
+          <div style="margin-top:10px"><button class="btn" id="btnTrack">提交过站校验</button></div>
+        </div>
+        <div id="trackResult"><div class="empty">提交后展示放行结果或漏站拦截明细。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ③ AI 异常初筛与案例沉淀 ============ -->
+  <section id="tab-ai" class="tab-panel">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <h2>异常初筛输入</h2>
+          <p class="sub">先由规则引擎判定红线，再关联 MES 上下文与历史案例，最后由 LLM / Mock 输出建议草稿</p>
+          <div class="row" style="margin-bottom:8px">
+            <button class="btn ghost sm" id="btnAiS5f1">加载 S5F1 告警 + 漏站芯片</button>
+            <button class="btn ghost sm" id="btnAiT3">加载 T3 超时日志</button>
+          </div>
+          <label for="aiRaw">原始告警日志或 HSMS 十六进制报文</label>
+          <textarea id="aiRaw" class="mono" spellcheck="false"></textarea>
+          <div class="row" style="margin-top:8px">
+            <input id="aiDie" class="mono" placeholder="可选 die_id（如 DIE-2026-00042）">
+            <input id="aiEqp" class="mono" placeholder="可选 eqp_id（如 ATE-03）">
+          </div>
+          <div style="margin-top:12px"><button class="btn" id="btnTriage">执行 AI 异常初筛</button></div>
+        </div>
+        <div class="card">
+          <h2>工程师人工确认沉淀</h2>
+          <p class="sub">确认根因后一键写入 fault_cases 与 FTS5 索引，下一次同类报文初筛立即命中</p>
+          <div class="row">
+            <input id="caseAlarm" class="mono" placeholder="告警码，如 ATE-ALM-203">
+            <input id="caseEqpType" class="mono" placeholder="设备/工序，如 ATE_TEST">
+          </div>
+          <label for="caseSymptom">故障现象</label>
+          <input id="caseSymptom" placeholder="S5F1 上报 ALID=203 ...">
+          <label for="caseCause">人工确认根因</label>
+          <input id="caseCause" placeholder="探针卡针尖污染 ...">
+          <label for="caseSop">处置 SOP 步骤（用分号分隔）</label>
+          <textarea id="caseSop" style="min-height:76px" placeholder="1. 暂停机台；2. 清洁探针卡；3. 复测确认"></textarea>
+          <div class="row" style="margin-top:8px">
+            <input id="caseBy" value="现场工程师" placeholder="确认人">
+            <button class="btn ghost sm" id="btnPrefillCase">从当前初筛预填</button>
+            <button class="btn" id="btnAddCase">一键沉淀案例</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>分层初筛结果（规则红线 ≠ AI 建议）</h2>
+        <p class="sub">确定性红线与 MES 事实在上，AI 仅输出摘要、Top-3 根因排序与人工核查草稿</p>
+        <div id="triageResult"><div class="empty">点击「执行 AI 异常初筛」查看分层结果。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ④ 历史案例库 ============ -->
+  <section id="tab-kb" class="tab-panel">
+    <div class="card">
+      <h2>历史故障案例库（SQLite FTS5 + 规则混合检索）</h2>
+      <p class="sub" id="caseCount">加载中…</p>
+      <div class="row" style="margin-bottom:12px">
+        <input id="caseFilter" placeholder="输入告警码、设备类型或中文关键词过滤（如 探针卡 / ATE-ALM-203）">
+        <button class="btn ghost" id="btnRefreshCases">刷新案例库</button>
+      </div>
+      <div class="scroll"><table id="caseTable">
+        <thead><tr><th>ID</th><th>告警码</th><th>设备/工序</th><th>故障现象</th><th>根因</th><th>处置 SOP</th><th>确认人 / 时间</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chip = (text, kind="blue") => `<span class="chip ${kind}">${esc(text)}</span>`;
+
+let currentSamples = [];
+let lastTriage = null;
+
+function toast(msg, kind="info") {
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = kind;
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.style.display = "none", 3600);
+}
+
+async function api(path, options={}) {
+  const res = await fetch(path, {headers: {"Content-Type": "application/json"}, ...options});
+  let data = {};
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok || data.ok === false) {
+    const err = new Error(data.message || `HTTP ${res.status}`);
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${name}`));
+}
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+function renderSamples(samples) {
+  currentSamples = samples;
+  $("sampleList").innerHTML = samples.map(s => `
+    <button class="sample-btn" data-sample="${esc(s.id)}">
+      <strong>${esc(s.title)} <span class="chip gray">${esc(s.category)}</span></strong>
+      <small>${esc(s.description)}</small>
+    </button>`).join("");
+  document.querySelectorAll(".sample-btn").forEach(b => b.addEventListener("click", () => loadSample(b.dataset.sample)));
+  const first = samples.find(s => s.id === "S5F1_ALARM") || samples[0];
+  if (first) loadSample(first.id);
+}
+
+function loadSample(id) {
+  const s = currentSamples.find(x => x.id === id);
+  if (!s) return;
+  document.querySelectorAll(".sample-btn").forEach(b => b.classList.toggle("active", b.dataset.sample === id));
+  $("eapRaw").value = s.raw;
+  $("eapEqp").value = s.eqp_id || "";
+  $("parseResult").innerHTML = `<div class="empty">已加载「${esc(s.title)}」，点击「执行确定性拆包」。</div>`;
+}
+
+async function runParse() {
+  const raw = $("eapRaw").value.trim();
+  if (!raw) return toast("请先粘贴 HSMS 报文或 EAP 日志", "bad");
+  try {
+    const d = await api("/api/eap/parse", {method:"POST", body: JSON.stringify({raw, eqp_id: $("eapEqp").value.trim() || null})});
+    const banner = d.verdict === "BLOCK" ? "bad" : "ok";
+    const head = [
+      ["解析格式", d.format], ["S/F 码", d.sf_code || "-"], ["指令含义", d.meaning || "-"],
+      ["判定状态", d.status], ["是否合法", d.is_valid ? "是" : "否"],
+      ["T3/T6 超时", d.is_timeout ? `${d.timeout_type} TIMEOUT` : "否"],
+      ["报文截断", d.is_truncated ? "是" : "否"], ["机台", d.eqp_id || "-"],
+      ["Session ID", d.session_id ?? "-"], ["PType / SType", `${d.ptype ?? "-"} / ${d.stype ?? "-"}`],
+      ["W 位", d.w_bit ?? "-"], ["System Bytes", d.system_bytes || "-"],
+      ["ALCD / ALID", `${d.alcd ?? "-"} / ${d.alid ?? "-"}`], ["告警码", d.alarm_code || "-"],
+      ["告警文本", d.al_text || "-"], ["时间戳", d.timestamp || "-"]
+    ];
+    $("parseResult").innerHTML = `
+      <div class="status-banner ${banner}">确定性结论：${esc(d.verdict)} · ${esc(d.status)}${d.alarm_code ? " · " + esc(d.alarm_code) : ""}</div>
+      <div class="kv-grid">${head.map(([k,v]) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+      <div class="section-title">确定性规则标签</div>
+      <div>${(d.rule_tags || []).map(t => chip(t, t.includes("TIMEOUT") || t.includes("TRUNCATED") || t.includes("ALARM") ? "red" : "blue")).join("") || '<span class="muted">无</span>'}</div>
+      ${(d.issues || []).length ? `<div class="section-title">规则命中问题</div>${d.issues.map(i => `<div class="status-banner bad" style="font-weight:500">${esc(i)}</div>`).join("")}` : ""}
+      ${d.body !== null && d.body !== undefined ? `<div class="section-title">SECS-II 消息体</div><div class="codebox">${esc(JSON.stringify(d.body, null, 2))}</div>` : ""}
+      <div class="section-title">原始输入</div><div class="codebox">${esc(raw)}</div>
+      <div style="margin-top:14px"><button class="btn" id="btnToAi">送去 AI 初筛 →</button></div>`;
+    $("btnToAi").addEventListener("click", () => {
+      $("aiRaw").value = raw;
+      $("aiEqp").value = $("eapEqp").value.trim();
+      switchTab("ai");
+      toast("已带入原始报文，可填写芯片号后执行 AI 异常初筛", "info");
+    });
+  } catch (e) { toast(e.message, "bad"); }
+}
+$("btnParse").addEventListener("click", runParse);
+
+function renderTrace(d) {
+  const s = d.summary;
+  const banner = s.verdict === "HOLD" ? "bad" : "ok";
+  const eapRows = (d.eap_events || []).map(e => `
+    <tr><td class="mono">${esc(e.timestamp)}</td><td class="mono">${esc(e.eqp_id)}</td>
+    <td class="mono">S${e.stream}F${e.function}</td><td>${esc(e.alarm_code || "-")}</td>
+    <td><span class="chip ${e.status === "OK" ? "green" : "red"}">${esc(e.status)}</span></td>
+    <td>${esc(e.step_name || "-")}</td></tr>`).join("");
+  $("traceResult").innerHTML = `
+    <div class="status-banner ${banner}">追溯结论：${esc(s.verdict)} · 已过 ${s.completed_steps}/${s.expected_steps} 工序 · 漏站 ${s.missing_steps} · 关联告警 ${s.alarm_events}</div>
+    <div class="kv-grid">
+      <div class="kv"><div class="k">工单 / 产品</div><div class="v">${esc(d.wo_id)} · ${esc(d.product_code)}</div></div>
+      <div class="kv"><div class="k">批次</div><div class="v">${esc(d.lot_id)}</div></div>
+      <div class="kv"><div class="k">晶圆号</div><div class="v">${esc(d.wafer_id)}</div></div>
+      <div class="kv"><div class="k">晶圆坐标 (X,Y)</div><div class="v">(${d.x_coord}, ${d.y_coord})</div></div>
+      <div class="kv"><div class="k">芯片等级</div><div class="v">${esc(d.grade)}</div></div>
+      <div class="kv"><div class="k">漏站工序</div><div class="v">${d.missing_steps.length ? esc(d.missing_steps.join(", ")) : "无"}</div></div>
+    </div>
+    <div class="section-title">工艺路线时间轴（红色虚线为漏站）</div>
+    <div class="timeline">${(d.route_timeline || []).map(t => `
+      <div class="tl-item ${t.missing ? "missing" : (t.status === "FAIL" || t.status === "ALARM" ? "alarm" : "")}">
+        <div class="tl-head">
+          <span class="tl-title">${t.seq}. ${esc(t.label)} <span class="chip gray">${esc(t.step)}</span></span>
+          <span>${t.missing ? chip("漏站 MISSING", "red") : chip(t.status, t.status === "PASS" ? "green" : "amber")}</span>
+        </div>
+        <div class="tl-meta">机台 ${esc(t.eqp_id)} · ${esc(t.timestamp || "无过站记录")}</div>
+      </div>`).join("")}</div>
+    <div class="section-title">期间同机台 EAP 告警事件（±5 分钟窗口）</div>
+    ${eapRows ? `<div class="scroll"><table><thead><tr><th>时间</th><th>机台</th><th>S/F</th><th>告警码</th><th>状态</th><th>关联工序</th></tr></thead><tbody>${eapRows}</tbody></table></div>`
+      : '<div class="empty">未关联到告警事件。</div>'}
+    <div style="margin-top:12px"><button class="btn ghost sm" id="btnTraceToAi">带此芯片去 AI 初筛 →</button></div>`;
+  $("btnTraceToAi").addEventListener("click", () => {
+    $("aiDie").value = d.die_id;
+    const alarm = (d.eap_events || []).find(e => e.alarm_code);
+    if (alarm) $("aiEqp").value = alarm.eqp_id;
+    switchTab("ai");
+    toast("已带入芯片号与机台，请加载对应告警报文后执行初筛", "info");
+  });
+}
+
+async function runTrace() {
+  const die = $("traceDie").value.trim();
+  if (!die) return toast("请输入芯片号", "bad");
+  try {
+    const d = await api(`/api/mes/trace/${encodeURIComponent(die)}`);
+    renderTrace(d);
+    $("trackLot").value = d.lot_id;
+    $("trackDie").value = d.die_id;
+    $("trackEqp").value = (d.route_timeline.find(t => t.missing) || {}).eqp_id || "MD-01";
+    $("trackStep").value = (d.route_timeline.find(t => t.missing) || {}).step || "MOLDING";
+  } catch (e) { $("traceResult").innerHTML = `<div class="status-banner bad">${esc(e.message)}</div>`; }
+}
+$("btnTrace").addEventListener("click", runTrace);
+document.querySelectorAll("[data-die]").forEach(b => b.addEventListener("click", () => {
+  $("traceDie").value = b.dataset.die;
+  runTrace();
+}));
+
+async function runTrack() {
+  const body = {
+    lot_id: $("trackLot").value.trim(), die_id: $("trackDie").value.trim(),
+    step_name: $("trackStep").value, eqp_id: $("trackEqp").value,
+    action: "TRACK_OUT", result: "PASS"
+  };
+  try {
+    const d = await api("/api/mes/track", {method:"POST", body: JSON.stringify(body)});
+    $("trackResult").innerHTML = `<div class="status-banner ok">过站放行：${esc(d.message)}</div>
+      <div class="kv-grid"><div class="kv"><div class="k">工序</div><div class="v">${esc(d.record.step_name)} (#${d.record.step_seq})</div></div>
+      <div class="kv"><div class="k">机台</div><div class="v">${esc(d.record.eqp_id)}</div></div></div>`;
+    toast("过站防呆校验通过并已写入 MES", "ok");
+  } catch (e) {
+    const d = e.data || {};
+    $("trackResult").innerHTML = `<div class="status-banner bad">${esc(d.error_code || "REJECTED")}：${esc(e.message)}</div>
+      ${(d.detail?.missing_steps || []).length ? `<div class="section-title">缺失前置工序</div>${d.detail.missing_steps.map(m => chip(m, "red")).join("")}` : ""}`;
+    toast("MES 确定性规则已拦截该次过站", "bad");
+  }
+}
+$("btnTrack").addEventListener("click", runTrack);
+
+function renderTriage(d) {
+  lastTriage = d;
+  const det = d.deterministic;
+  const ai = d.ai_suggestion;
+  const redlines = (det.redlines || []).map(r => `<div class="status-banner bad" style="font-weight:500;margin-bottom:6px">${chip(r.code, "red")} ${esc(r.message)}</div>`).join("");
+  const cases = (d.matched_cases || []).map(c => `
+    <tr><td class="mono">${esc(c.alarm_code)}</td><td class="mono">${esc(c.eqp_type)}</td>
+    <td>${esc(c.score)} 分</td><td>${(c.match_reasons || []).map(r => chip(r, "blue")).join("")}</td>
+    <td>${esc(c.root_cause.slice(0, 90))}</td></tr>`).join("");
+  const causes = (ai.top3_causes || []).map(c => `
+    <div class="cause-card">
+      <div class="cause-head"><strong>#${c.rank} ${esc(c.cause)}</strong>
+      <span style="white-space:nowrap" class="muted">置信度 ${Math.round((c.confidence || 0) * 100)}%
+      <span class="conf-bar" style="display:inline-block;vertical-align:middle"><span class="conf-fill" style="width:${Math.round((c.confidence || 0) * 100)}%"></span></span></span></div>
+      <div class="cause-evidence">依据：${esc(c.evidence)}</div>
+      <div class="cause-sop">建议核查：${esc(c.sop_hint)}</div>
+    </div>`).join("");
+  $("triageResult").innerHTML = `
+    <div class="section-title">① 确定性红线判定（规则引擎，AI 不可推翻）</div>
+    <div class="status-banner ${det.verdict === "BLOCK" ? "bad" : "ok"}">${esc(det.verdict)} · 规则引擎 v${esc(det.rule_engine_version)} · 机台 ${esc(d.resolved_eqp_id || "-")} · 芯片 ${esc(d.resolved_die_id || "-")}</div>
+    ${redlines || '<div class="empty">未触发硬红线。</div>'}
+    <div>${(det.rule_tags || []).map(t => chip(t, "gray")).join("")}</div>
+    ${d.mes_context ? `<div class="section-title">② MES 过站上下文</div>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">工单 / 批次</div><div class="v">${esc(d.mes_context.wo_id)} / ${esc(d.mes_context.lot_id)}</div></div>
+        <div class="kv"><div class="k">漏站工序</div><div class="v">${d.mes_context.missing_steps.length ? esc(d.mes_context.missing_steps.join(", ")) : "无"}</div></div>
+        <div class="kv"><div class="k">关联告警数</div><div class="v">${d.mes_context.eap_events.length}</div></div>
+      </div>` : '<div class="section-title">② MES 上下文</div><div class="empty">未提供可关联的 die_id。</div>'}
+    <div class="section-title">③ RAG 历史故障案例命中</div>
+    ${cases ? `<div class="scroll"><table><thead><tr><th>告警码</th><th>设备</th><th>得分</th><th>命中依据</th><th>历史根因</th></tr></thead><tbody>${cases}</tbody></table></div>`
+      : '<div class="empty">暂无命中案例。</div>'}
+    <div class="section-title">④ AI 建议草稿（来源：${esc(ai.source)} / ${esc(ai.model)}）</div>
+    <div class="status-banner info">${esc(ai.summary)}</div>
+    ${causes}
+    <div class="section-title">建议人工核查步骤</div><ol class="steps">${(ai.human_check_steps || []).map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+    <div class="policy">⛔ ${esc(ai.control_policy)}</div>`;
+}
+
+async function runTriage() {
+  const raw_log = $("aiRaw").value.trim();
+  if (!raw_log) return toast("请输入原始告警日志或十六进制报文", "bad");
+  try {
+    const d = await api("/api/ai/triage", {method:"POST", body: JSON.stringify({
+      raw_log, die_id: $("aiDie").value.trim() || null, eqp_id: $("aiEqp").value.trim() || null
+    })});
+    renderTriage(d);
+    toast("异常初筛完成（确定性判定 + RAG + AI 建议）", "ok");
+  } catch (e) { toast(e.message, "bad"); }
+}
+$("btnTriage").addEventListener("click", runTriage);
+
+function loadAiFixture(kind) {
+  if (kind === "s5f1") {
+    const s = currentSamples.find(x => x.id === "S5F1_ALARM");
+    $("aiRaw").value = s ? s.raw : "";
+    $("aiDie").value = "DIE-2026-00042";
+    $("aiEqp").value = "ATE-03";
+  } else {
+    const s = currentSamples.find(x => x.id === "T3_TIMEOUT");
+    $("aiRaw").value = s ? s.raw : "";
+    $("aiDie").value = "";
+    $("aiEqp").value = "WB-01";
+  }
+  $("triageResult").innerHTML = '<div class="empty">已加载示例，点击「执行 AI 异常初筛」。</div>';
+}
+$("btnAiS5f1").addEventListener("click", () => loadAiFixture("s5f1"));
+$("btnAiT3").addEventListener("click", () => loadAiFixture("t3"));
+
+$("btnPrefillCase").addEventListener("click", () => {
+  if (!lastTriage) return toast("请先执行一次 AI 异常初筛", "bad");
+  const p = lastTriage.deterministic.parsed;
+  $("caseAlarm").value = p.alarm_code || "";
+  $("caseEqpType").value = lastTriage.matched_cases?.[0]?.eqp_type || "";
+  $("caseSymptom").value = p.al_text || lastTriage.deterministic.redlines.map(r => r.message).join("；");
+  $("caseSop").value = lastTriage.ai_suggestion.human_check_steps.slice(0, 3).join("；");
+  toast("已从初筛结果预填，请补充工程师人工确认的根因", "info");
+});
+
+async function runAddCase() {
+  const body = {
+    alarm_code: $("caseAlarm").value.trim(), eqp_type: $("caseEqpType").value.trim(),
+    symptom: $("caseSymptom").value.trim(), root_cause: $("caseCause").value.trim(),
+    sop_steps: $("caseSop").value.trim(), confirmed_by: $("caseBy").value.trim() || "现场工程师"
+  };
+  if (!body.alarm_code || !body.root_cause) return toast("告警码与人工确认根因不能为空", "bad");
+  try {
+    await api("/api/knowledge/cases", {method:"POST", body: JSON.stringify(body)});
+    toast("案例已沉淀并同步 FTS5 索引，下一次同类报文即刻命中", "ok");
+    $("caseCause").value = "";
+    await loadCases();
+  } catch (e) { toast(e.message, "bad"); }
+}
+$("btnAddCase").addEventListener("click", runAddCase);
+
+async function loadCases() {
+  try {
+    const d = await api("/api/knowledge/cases");
+    $("caseCount").textContent = `共 ${d.total} 条案例 · 新增案例立即写入 FTS5 索引并参与后续初筛`;
+    renderCases(d.cases || []);
+  } catch (e) { toast(e.message, "bad"); }
+}
+
+function renderCases(cases) {
+  const kw = $("caseFilter").value.trim().toLowerCase();
+  const rows = cases.filter(c => !kw || [c.alarm_code, c.eqp_type, c.symptom, c.root_cause, c.sop_steps, c.confirmed_by]
+    .some(v => String(v || "").toLowerCase().includes(kw)));
+  $("caseTable").querySelector("tbody").innerHTML = rows.map(c => `
+    <tr>
+      <td class="mono">#${c.id}</td>
+      <td class="mono"><strong>${esc(c.alarm_code)}</strong></td>
+      <td class="mono">${esc(c.eqp_type)}</td>
+      <td>${esc(c.symptom)}</td>
+      <td>${esc(c.root_cause)}</td>
+      <td>${esc(c.sop_steps)}</td>
+      <td>${esc(c.confirmed_by)}<br><span class="muted">${esc(c.created_at)}</span></td>
+    </tr>`).join("") || '<tr><td colspan="7" class="empty">无匹配案例</td></tr>';
+}
+$("caseFilter").addEventListener("input", () => {
+  api("/api/knowledge/cases").then(d => renderCases(d.cases || [])).catch(() => {});
+});
+$("btnRefreshCases").addEventListener("click", loadCases);
+
+async function init() {
+  try {
+    const [health, samples] = await Promise.all([api("/api/health"), api("/api/eap/samples")]);
+    $("modeBadge").textContent = health.llm_mode === "mock" ? "离线 Mock 就绪 · 零 Docker" : `在线 LLM: ${health.llm_model}`;
+    renderSamples(samples.samples || []);
+    loadAiFixture("s5f1");
+  } catch (e) {
+    $("modeBadge").textContent = "服务未连接";
+    toast("后端服务连接失败：" + e.message, "bad");
+  }
+  await loadCases();
+}
+init();
+</script>
+</body>
+</html>

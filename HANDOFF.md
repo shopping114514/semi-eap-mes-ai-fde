@@ -69,34 +69,47 @@ semi-eap-mes-ai-fde/
 ## 三、分阶段开发任务清单（WorkBuddy 按顺序勾选推进）
 
 ### Milestone 1：工程骨架与仿真数据底座
-- [ ] 完成 `app/config.py`、`app/db.py` 与 SQLite 建表脚本
-- [ ] 完成 `scripts/seed_data.py`：生成 3 个工单、6 个批次、50 颗带晶圆坐标的芯片、5 台封测设备、完整过站记录（其中故意埋入 2 条漏站异常 + 3 条设备告警关联异常）以及 10 条历史半导体故障 SOP 案例
-- [ ] **验收标准**：运行 `uv run python scripts/seed_data.py` 成功生成 `data/semi_fde.db` 且幂等可重复执行
+- [x] 完成 `app/config.py`、`app/db.py` 与 SQLite 建表脚本
+- [x] 完成 `scripts/seed_data.py`：生成 3 个工单、6 个批次、50 颗带晶圆坐标的芯片、5 台封测设备、完整过站记录（其中故意埋入 2 条漏站异常 + 3 条设备告警关联异常）以及 10 条历史半导体故障 SOP 案例
+- [x] **验收标准**：运行 `uv run python scripts/seed_data.py` 成功生成 `data/semi_fde.db` 且幂等可重复执行
 
 ### Milestone 2：EAP（SECS-II / HSMS）报文解析器与模拟器
-- [ ] 实现 `app/eap/parser.py`：
+- [x] 实现 `app/eap/parser.py`：
   - 支持解析 HSMS 10 字节报文头（Session ID、Header Byte 2/3 解析 Stream & Function、PType/SType、System Bytes）
   - 支持解析文本格式 EAP 日志（提取时间戳、机台号、S/F 码、`ALCD/ALID` 告警码、`T3/T6 Timeout`）
   - 确定性规则引擎：自动识别 `T3 Timeout`、`S5F1 Alarm Set`、报文长度截断异常
-- [ ] 实现 `app/eap/simulator.py`：提供 5 个典型现场报文样例（正常心跳 `S1F1`、测试机告警 `S5F1`、事件上报 `S6F11`、通信超时 `T3`、畸形截断报文）
-- [ ] 编写 `tests/test_eap_parser.py`
-- [ ] **验收标准**：`uv run pytest tests/test_eap_parser.py` 全部通过
+- [x] 实现 `app/eap/simulator.py`：提供 5 个典型现场报文样例（正常心跳 `S1F1`、测试机告警 `S5F1`、事件上报 `S6F11`、通信超时 `T3`、畸形截断报文）
+- [x] 编写 `tests/test_eap_parser.py`
+- [x] **验收标准**：`uv run pytest tests/test_eap_parser.py` 全部通过
 
 ### Milestone 3：MES 过站防呆与全链路反向追溯
-- [ ] 实现 `app/mes/service.py`：
+- [x] 实现 `app/mes/service.py`：
   - 标准工艺路线顺序校验（`DIE_ATTACH(1) -> WIRE_BOND(2) -> MOLDING(3) -> ATE_TEST(4) -> PACKING(5)`），跳站/漏站必须拦截并返回缺失工序
   - 按 `die_id` 或 `lot_id` 一键反向追溯（串联 `work_orders`、`lots`、`dies`、`track_logs`、`eap_events`）
-- [ ] 编写 `tests/test_mes_trace.py`
-- [ ] **验收标准**：`uv run pytest tests/test_mes_trace.py` 全部通过，漏站拦截准确率 100%
+- [x] 编写 `tests/test_mes_trace.py`
+- [x] **验收标准**：`uv run pytest tests/test_mes_trace.py` 全部通过，漏站拦截准确率 100%
 
 ### Milestone 4：AI 异常初筛、历史案例 RAG 与知识反哺闭环
-- [ ] 实现 `app/ai/llm_client.py`（OpenAI 兼容接口 + `USE_MOCK_LLM` 离线兜底）
-- [ ] 实现 `app/ai/knowledge.py`（SQLite FTS5 混合关键词/告警码精准检索 + 新增案例一键入库）
-- [ ] 实现 `app/ai/triage.py`（串联 EAP 确定性判定 + MES 上下文 + RAG 案例 + LLM 输出结构化 JSON 建议）
-- [ ] 编写 `tests/test_ai_triage.py`（验证新增一条案例后，下一次同类报文初筛能立刻命中该案例）
-- [ ] **验收标准**：`uv run pytest` 全套通过
+- [x] 实现 `app/ai/llm_client.py`（OpenAI 兼容接口 + `USE_MOCK_LLM` 离线兜底）
+- [x] 实现 `app/ai/knowledge.py`（SQLite FTS5 混合关键词/告警码精准检索 + 新增案例一键入库）
+- [x] 实现 `app/ai/triage.py`（串联 EAP 确定性判定 + MES 上下文 + RAG 案例 + LLM 输出结构化 JSON 建议）
+- [x] 编写 `tests/test_ai_triage.py`（验证新增一条案例后，下一次同类报文初筛能立刻命中该案例）
+- [x] **验收标准**：`uv run pytest` 全套通过
 
 ### Milestone 5：FastAPI 接口与单页 Web 交付控制台
-- [ ] 完成 `app/main.py` 全部 REST API 与异常统一封装
-- [ ] 完成 `app/static/index.html`：包含 4 个标签页（① EAP 报文一键加载与拆包；② MES 芯片反向追溯时间轴；③ AI 异常初筛与人工确认沉淀；④ 历史案例库查看）
-- [ ] **验收标准**：浏览器打开 `http://127.0.0.1:8001` 可完整演示“粘贴报文 → 拆包 → 追溯 → AI 初筛 → 一键沉淀案例”全流程
+- [x] 完成 `app/main.py` 全部 REST API 与异常统一封装
+- [x] 完成 `app/static/index.html`：包含 4 个标签页（① EAP 报文一键加载与拆包；② MES 芯片反向追溯时间轴；③ AI 异常初筛与人工确认沉淀；④ 历史案例库查看）
+- [x] **验收标准**：浏览器打开 `http://127.0.0.1:8001` 可完整演示“粘贴报文 → 拆包 → 追溯 → AI 初筛 → 一键沉淀案例”全流程
+
+---
+
+## 四、WorkBuddy Edition 实施记录与变更说明
+- **分支与版本**：全部实现位于 `workbuddy-edition` 分支，README 标题、FastAPI `title` 与 Web 控制台右上角均标注 **WorkBuddy Edition**（与 `main` 分支 Antigravity Edition 对照）。
+- **工程红线落实**：报文格式/长度、`T3/T6` 超时、MES 漏站/跳站、设备类型与停机联锁全部由确定性 Python 规则完成；LLM/Mock 仅输出摘要、Top-3 根因与人工核查草稿，输出中固定携带「严禁自动控机」策略且 `ai_allowed_to_control_equipment=False`。
+- **关键实现补充**：
+  - HSMS 帧按真实 4 字节长度头 + 10 字节头解析，SECS-II 消息体实现标准 Item 编解码（U1/U2/A/L），`S5F1` 提取 `ALCD/ALID/ALTX`，`S6F11` 提取 `CEID`；长度字段与实际字节数不符或 SECS-II 体越界均标 `TRUNCATED_FRAME`。
+  - 历史案例检索采用「FTS5 MATCH + 告警码精确加权 + 中文 2 字 bigram 子串」混合方案，解决 FTS5 `unicode61` 对中文连续词组不分词的问题；FTS5 外部内容表通过触发器与 `fault_cases` 实时同步，新增案例即刻生效。
+  - `pyproject.toml` 补充 `[tool.pytest.ini_options] pythonpath = ["."]` 解决 pytest 找不到 `app` 模块；`scripts/seed_data.py` 自举项目根路径以支持 `uv run python scripts/seed_data.py` 直接运行。
+  - 新增 `tests/test_api_contract.py` 覆盖 REST 契约与 Web 页面版本标注（不改动已定稿的核心目录与接口契约）。
+  - 仿真数据按连续 9 颗芯片分段分配批次，异常夹具分布于 `DIE-2026-00017`（漏 MOLDING + WB 告警）、`DIE-2026-00042`（漏 WIRE_BOND + ATE 告警）与 `DIE-2026-00031`（DA 告警）。
+- **验收结果**：`uv run python scripts/seed_data.py` 幂等生成 `data/semi_fde.db`（3 工单 / 6 批次 / 50 芯片 / 5 设备 / 248 过站记录 / 14 EAP 事件 / 10 案例）；`uv run pytest` 共 29 项全部通过。
