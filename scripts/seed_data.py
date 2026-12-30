@@ -227,5 +227,17 @@ def seed_all(db_path: Path | None = None) -> None:
         conn.close()
 
 
+def seed_if_empty(db_path: Path | None = None) -> None:
+    """若数据库尚无设备数据则自动初始化仿真数据，支持 uvicorn 开箱即跑。"""
+    target = init_db(db_path)
+    conn = get_connection(target)
+    try:
+        cnt = conn.execute("SELECT COUNT(*) FROM equipments").fetchone()[0]
+    finally:
+        conn.close()
+    if cnt == 0:
+        seed_all(target)
+
+
 if __name__ == "__main__":
     seed_all()

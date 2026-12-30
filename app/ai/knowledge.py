@@ -1,4 +1,8 @@
-"""历史半导体故障案例库：SQLite FTS5 + 告警码精确加权检索，支持工程师一键沉淀新案例。"""
+"""
+历史半导体故障案例库：
+采用三层混合检索策略（告警码精确加权 + SQLite FTS5 BM25 + 中文 2-gram 子串打分），
+彻底解决 FTS5 unicode61 对中文连续词组不分词导致的漏召回问题，并支持工程师一键沉淀新案例。
+"""
 
 from __future__ import annotations
 
@@ -21,7 +25,6 @@ class NewFaultCaseRequest(BaseModel):
 
 
 def _extract_fts_tokens(text: str) -> list[str]:
-    # 提取英文编号/单词以及连续中文片段，规避 FTS5 特殊符号语法报错
     tokens = re.findall(r"[A-Za-z0-9_]{2,}|[\u4e00-\u9fff]{2,}", text)
     seen: set[str] = set()
     ordered: list[str] = []
@@ -33,23 +36,27 @@ def _extract_fts_tokens(text: str) -> list[str]:
     return ordered[:10]
 
 
+def _extract_zh_bigrams(text: str) -> set[str]:
+    """提取中文 2-gram 集合，用于解决 SQLite FTS5 对中文不分词时的语义召回兜底。"""
+    bigrams: set[str] = set()
+    for seg in re.findall(r"[\u4e00-\u9fff]{2,}", text):
+        for i in range(len(seg) - 1):
+            bigrams.add(seg[i : i + 2])
+    return bigrams
+
+
 def search_fault_cases(
     query_text: str,
     alarm_code: str | None = None,
     top_k: int = 3,
     db_path: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """
-    混合检索策略：
-    1. 若存在告警码（alarm_code），优先进行精确/前缀匹配（最高优先级）；
-    2. 再使用 SQLite FTS5 全文检索补充语义/关键词相关案例，合并去重后返回 Top-K。
-    """
     conn = get_connection(db_path)
     try:
         results: list[dict[str, Any]] = []
         seen_ids: set[int] = set()
 
-        # 1. 告警码精确匹配（工业现场最关键）
+        # 1. 告警码精确/前缀匹配（工业现场最高优先级）
         if alarm_code and alarm_code.strip():
             code = alarm_code.strip().upper()
             rows = conn.execute(
@@ -68,7 +75,7 @@ def search_fault_cases(
                 results.append(item)
                 seen_ids.add(int(r["id"]))
 
-        # 2. FTS5 关键词召回
+        # 2. SQLite FTS5 BM25 检索
         if len(results) < top_k:
             tokens = _extract_fts_tokens(f"{alarm_code or ''} {query_text}")
             if tokens:
@@ -98,27 +105,27 @@ def search_fault_cases(
                 except Exception:
                     pass
 
-        # 3. 兜底 LIKE 模糊匹配（应对中文子串未分词命中场景）
+        # 3. 中文 2-gram 重叠度打分兜底（解决中文长短语未命中 FTS5 的场景）
         if len(results) < top_k and query_text.strip():
-            keywords = [t for t in _extract_fts_tokens(query_text) if len(t) >= 2][:4]
-            for kw in keywords:
-                rows = conn.execute(
-                    """
-                    SELECT id, alarm_code, eqp_type, symptom, root_cause, sop_steps, confirmed_by, created_at
-                    FROM fault_cases
-                    WHERE symptom LIKE ? OR root_cause LIKE ? OR alarm_code LIKE ?
-                    ORDER BY id DESC
-                    LIMIT ?
-                    """,
-                    (f"%{kw}%", f"%{kw}%", f"%{kw}%", top_k),
+            q_bigrams = _extract_zh_bigrams(query_text)
+            if q_bigrams:
+                all_rows = conn.execute(
+                    "SELECT id, alarm_code, eqp_type, symptom, root_cause, sop_steps, confirmed_by, created_at FROM fault_cases"
                 ).fetchall()
-                for r in rows:
+                scored: list[tuple[int, dict[str, Any]]] = []
+                for r in all_rows:
                     cid = int(r["id"])
-                    if cid not in seen_ids:
+                    if cid in seen_ids:
+                        continue
+                    doc_text = f"{r['symptom']} {r['root_cause']} {r['sop_steps']}"
+                    overlap = len(q_bigrams & _extract_zh_bigrams(doc_text))
+                    if overlap >= 2:
                         item = dict(r)
-                        item["match_type"] = "SUBSTRING_FALLBACK"
-                        results.append(item)
-                        seen_ids.add(cid)
+                        item["match_type"] = f"ZH_BIGRAM(hits={overlap})"
+                        scored.append((overlap, item))
+                scored.sort(key=lambda x: x[0], reverse=True)
+                for _, item in scored:
+                    results.append(item)
                     if len(results) >= top_k:
                         break
 
@@ -148,8 +155,7 @@ def add_fault_case(req: NewFaultCaseRequest, db_path: Path | None = None) -> dic
             ),
         )
         conn.commit()
-        new_id = cur.lastrowid
-        row = conn.execute("SELECT * FROM fault_cases WHERE id = ?", (new_id,)).fetchone()
+        row = conn.execute("SELECT * FROM fault_cases WHERE id = ?", (cur.lastrowid,)).fetchone()
         return dict(row)
     finally:
         conn.close()
@@ -158,10 +164,7 @@ def add_fault_case(req: NewFaultCaseRequest, db_path: Path | None = None) -> dic
 def list_fault_cases(limit: int = 50, db_path: Path | None = None) -> list[dict[str, Any]]:
     conn = get_connection(db_path)
     try:
-        rows = conn.execute(
-            "SELECT * FROM fault_cases ORDER BY id DESC LIMIT ?",
-            (limit,),
-        ).fetchall()
+        rows = conn.execute("SELECT * FROM fault_cases ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
     finally:
         conn.close()

@@ -24,7 +24,7 @@ def run_anomaly_triage(
     # 2. 若提供了芯片号，关联 MES 反向追溯上下文
     mes_context = trace_die_lineage(die_id, db_path=db_path) if die_id and die_id.strip() else None
 
-    # 3. 检索历史故障案例库（告警码精确加权 + FTS5）
+    # 3. 三层混合检索历史故障案例库（告警码精确 + FTS5 + 中文 bigram）
     query_text = " ".join(
         filter(
             None,
@@ -53,6 +53,7 @@ def run_anomaly_triage(
     )
 
     return {
+        "ai_allowed_to_control_equipment": False,
         "deterministic_eap": parsed_dict,
         "mes_context": mes_context,
         "matched_cases": matched_cases,

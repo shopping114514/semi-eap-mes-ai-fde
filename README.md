@@ -1,6 +1,6 @@
-# Semi-EAP-MES-AI-FDE（Antigravity Edition）
+# Semi-EAP-MES-AI-FDE（Antigravity Edition v1.1）
 
-> **实现版本**：`Antigravity Edition (v1.0.0-antigravity)`  
+> **实现版本**：`Antigravity Edition (v1.1.0-antigravity)` —— 严格遵循真实 **SEMI E37 (HSMS) + SEMI E5 (SECS-II)** 协议规范，融合中文 2-gram 混合检索、FastAPI `lifespan` 统一异常封装与全套 API 契约测试。  
 > **半导体 EAP / MES 智能报文解析、过站追溯与 AI 异常初筛平台**  
 > 面向半导体工业软件 FDE（Forward Deployed Engineer，前沿部署工程师）真实产线交付场景构建的生产级原型。
 
