@@ -1,5 +1,6 @@
-# Semi-EAP-MES-AI-FDE
+# Semi-EAP-MES-AI-FDE（Antigravity Edition）
 
+> **实现版本**：`Antigravity Edition (v1.0.0-antigravity)`  
 > **半导体 EAP / MES 智能报文解析、过站追溯与 AI 异常初筛平台**  
 > 面向半导体工业软件 FDE（Forward Deployed Engineer，前沿部署工程师）真实产线交付场景构建的生产级原型。
 

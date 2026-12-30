@@ -66,37 +66,39 @@ semi-eap-mes-ai-fde/
 
 ---
 
-## 三、分阶段开发任务清单（WorkBuddy 按顺序勾选推进）
+## 三、分阶段开发任务清单（Antigravity 已全部实现并验证，WorkBuddy 可基于此对比/扩展）
+
+> **版本状态**：`antigravity-v1.0` 已完成 Milestone 1–5，`uv run pytest` 7/7 全部通过。
 
 ### Milestone 1：工程骨架与仿真数据底座
-- [ ] 完成 `app/config.py`、`app/db.py` 与 SQLite 建表脚本
-- [ ] 完成 `scripts/seed_data.py`：生成 3 个工单、6 个批次、50 颗带晶圆坐标的芯片、5 台封测设备、完整过站记录（其中故意埋入 2 条漏站异常 + 3 条设备告警关联异常）以及 10 条历史半导体故障 SOP 案例
-- [ ] **验收标准**：运行 `uv run python scripts/seed_data.py` 成功生成 `data/semi_fde.db` 且幂等可重复执行
+- [x] 完成 `app/config.py`、`app/db.py` 与 SQLite 建表脚本
+- [x] 完成 `scripts/seed_data.py`：生成 3 个工单、6 个批次、50 颗带晶圆坐标的芯片、5 台封测设备、完整过站记录（其中故意埋入 2 条漏站异常 + 3 条设备告警关联异常）以及 10 条历史半导体故障 SOP 案例
+- [x] **验收标准**：运行 `uv run python scripts/seed_data.py` 成功生成 `data/semi_fde.db` 且幂等可重复执行
 
 ### Milestone 2：EAP（SECS-II / HSMS）报文解析器与模拟器
-- [ ] 实现 `app/eap/parser.py`：
+- [x] 实现 `app/eap/parser.py`：
   - 支持解析 HSMS 10 字节报文头（Session ID、Header Byte 2/3 解析 Stream & Function、PType/SType、System Bytes）
   - 支持解析文本格式 EAP 日志（提取时间戳、机台号、S/F 码、`ALCD/ALID` 告警码、`T3/T6 Timeout`）
   - 确定性规则引擎：自动识别 `T3 Timeout`、`S5F1 Alarm Set`、报文长度截断异常
-- [ ] 实现 `app/eap/simulator.py`：提供 5 个典型现场报文样例（正常心跳 `S1F1`、测试机告警 `S5F1`、事件上报 `S6F11`、通信超时 `T3`、畸形截断报文）
-- [ ] 编写 `tests/test_eap_parser.py`
-- [ ] **验收标准**：`uv run pytest tests/test_eap_parser.py` 全部通过
+- [x] 实现 `app/eap/simulator.py`：提供 5 个典型现场报文样例（正常心跳 `S1F1`、测试机告警 `S5F1`、事件上报 `S6F11`、通信超时 `T3`、畸形截断报文）
+- [x] 编写 `tests/test_eap_parser.py`
+- [x] **验收标准**：`uv run pytest tests/test_eap_parser.py` 全部通过
 
 ### Milestone 3：MES 过站防呆与全链路反向追溯
-- [ ] 实现 `app/mes/service.py`：
+- [x] 实现 `app/mes/service.py`：
   - 标准工艺路线顺序校验（`DIE_ATTACH(1) -> WIRE_BOND(2) -> MOLDING(3) -> ATE_TEST(4) -> PACKING(5)`），跳站/漏站必须拦截并返回缺失工序
   - 按 `die_id` 或 `lot_id` 一键反向追溯（串联 `work_orders`、`lots`、`dies`、`track_logs`、`eap_events`）
-- [ ] 编写 `tests/test_mes_trace.py`
-- [ ] **验收标准**：`uv run pytest tests/test_mes_trace.py` 全部通过，漏站拦截准确率 100%
+- [x] 编写 `tests/test_mes_trace.py`
+- [x] **验收标准**：`uv run pytest tests/test_mes_trace.py` 全部通过，漏站拦截准确率 100%
 
 ### Milestone 4：AI 异常初筛、历史案例 RAG 与知识反哺闭环
-- [ ] 实现 `app/ai/llm_client.py`（OpenAI 兼容接口 + `USE_MOCK_LLM` 离线兜底）
-- [ ] 实现 `app/ai/knowledge.py`（SQLite FTS5 混合关键词/告警码精准检索 + 新增案例一键入库）
-- [ ] 实现 `app/ai/triage.py`（串联 EAP 确定性判定 + MES 上下文 + RAG 案例 + LLM 输出结构化 JSON 建议）
-- [ ] 编写 `tests/test_ai_triage.py`（验证新增一条案例后，下一次同类报文初筛能立刻命中该案例）
-- [ ] **验收标准**：`uv run pytest` 全套通过
+- [x] 实现 `app/ai/llm_client.py`（OpenAI 兼容接口 + `USE_MOCK_LLM` 离线兜底）
+- [x] 实现 `app/ai/knowledge.py`（SQLite FTS5 混合关键词/告警码精准检索 + 新增案例一键入库）
+- [x] 实现 `app/ai/triage.py`（串联 EAP 确定性判定 + MES 上下文 + RAG 案例 + LLM 输出结构化 JSON 建议）
+- [x] 编写 `tests/test_ai_triage.py`（验证新增一条案例后，下一次同类报文初筛能立刻命中该案例）
+- [x] **验收标准**：`uv run pytest` 全套通过
 
 ### Milestone 5：FastAPI 接口与单页 Web 交付控制台
-- [ ] 完成 `app/main.py` 全部 REST API 与异常统一封装
-- [ ] 完成 `app/static/index.html`：包含 4 个标签页（① EAP 报文一键加载与拆包；② MES 芯片反向追溯时间轴；③ AI 异常初筛与人工确认沉淀；④ 历史案例库查看）
-- [ ] **验收标准**：浏览器打开 `http://127.0.0.1:8001` 可完整演示“粘贴报文 → 拆包 → 追溯 → AI 初筛 → 一键沉淀案例”全流程
+- [x] 完成 `app/main.py` 全部 REST API 与异常统一封装
+- [x] 完成 `app/static/index.html`：包含 4 个标签页（① EAP 报文一键加载与拆包；② MES 芯片反向追溯时间轴；③ AI 异常初筛与人工确认沉淀；④ 历史案例库查看）
+- [x] **验收标准**：浏览器打开 `http://127.0.0.1:8001` 可完整演示“粘贴报文 → 拆包 → 追溯 → AI 初筛 → 一键沉淀案例”全流程
