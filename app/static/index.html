@@ -3,192 +3,338 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Semi-EAP-MES-AI-FDE | Antigravity Edition v1.1</title>
+  <title>Semi-EAP-MES-AI-FDE | 产线报文诊断与追溯控制台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fafafa' stroke-width='2'%3E%3Crect width='16' height='16' x='4' y='4' rx='2'/%3E%3Crect width='6' height='6' x='9' y='9' rx='1'/%3E%3C/svg%3E" />
   <style>
-    /* Palantir Foundry / ISA-101 Industrial HMI Dark Theme */
+    /* Industrial Operations Console — Generated via UI/UX Pro Max + Taste Skill + Emil Design Eng + Impeccable */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
-      --bg: #0c0f14;
-      --surface: #141922;
-      --elevated: #1c2330;
-      --line: #283142;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #38bdf8;
-      --alarm: #ff453a;
-      --warn: #ff9f0a;
-      --ok: #30d158;
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-subtle: #18181b;
+      --surface-hover: #1f1f23;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --primary: #fafafa;
+      --primary-fg: #09090b;
+
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-border: rgba(16, 185, 129, 0.30);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.30);
+      --alarm: #ef4444;
+      --alarm-bg: rgba(239, 68, 68, 0.12);
+      --alarm-border: rgba(239, 68, 68, 0.32);
+      --code-type: #38bdf8;
+      --code-val: #e4e4e7;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --dur-fast: 140ms;
+      --dur-base: 220ms;
+      --font-sans: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection { background: var(--primary); color: var(--primary-fg); }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       font-size: 13.5px;
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
-      background: #090c10;
-      border-bottom: 1px solid var(--line);
-      padding: 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-    .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.02em; }
-    .brand .sub { font-size: 11.5px; color: var(--muted); }
-    .telemetry { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .chip {
-      font-size: 11.5px; padding: 4px 10px; border-radius: 6px;
-      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
-      font-family: Consolas, monospace;
-    }
-    .chip.safe { border-color: rgba(48,209,88,.35); color: #7ee787; background: rgba(48,209,88,.08); }
-    .chip.lock { border-color: rgba(255,159,10,.35); color: #ffd166; background: rgba(255,159,10,.08); }
-    .chip.brand-badge { border-color: rgba(56,189,248,.4); color: #7dd3fc; background: rgba(56,189,248,.1); }
 
-    .nav {
-      display: flex; gap: 6px; padding: 10px 24px;
-      background: var(--surface); border-bottom: 1px solid var(--line);
+    .icon {
+      width: 15px; height: 15px; flex-shrink: 0;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .icon-sm { width: 13.5px; height: 13.5px; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1220px; margin: 0 auto;
+      padding: 14px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 7px;
+      border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; }
+    .brand .sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+    .status-bar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-family: var(--font-mono); font-size: 11.5px;
+    }
+    .st-item { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+    .st-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .st-dot.ok { background: var(--ok); }
+    .st-dot.warn { background: var(--warn); }
+    .st-sep { width: 1px; height: 11px; background: var(--border-strong); }
+    .ver-badge {
+      padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* Nav */
+    .nav-bar { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav-inner {
+      max-width: 1220px; margin: 0 auto; padding: 0 24px;
+      display: flex; gap: 22px; overflow-x: auto;
     }
     .tab {
-      padding: 7px 14px; border-radius: 6px; border: 1px solid transparent;
-      background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 11px 2px; border: none; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--text-muted);
+      cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; white-space: nowrap;
+      transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
     }
-    .tab:hover { color: var(--text); background: var(--elevated); }
-    .tab.active { background: rgba(56,189,248,.14); color: #7dd3fc; border-color: rgba(56,189,248,.45); font-weight: 600; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--text); border-bottom-color: var(--primary); font-weight: 650; }
 
-    main { max-width: 1220px; margin: 18px auto; padding: 0 20px 32px; }
+    main { max-width: 1220px; margin: 0 auto; padding: 22px 24px 48px; }
     .panel { display: none; }
     .panel.active { display: block; }
 
-    .card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 10px; padding: 16px; margin-bottom: 14px;
+    .surface-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
     }
-    .card-title {
-      font-size: 12.5px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
-    .grid-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 900px) { .grid-2, .grid-eq { grid-template-columns: 1fr; } }
+    .section-title { font-size: 14px; font-weight: 650; color: var(--text); }
+    .section-spec { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
 
-    .sample-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; align-items: start; }
+    .grid-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) {
+      .grid-2, .grid-eq { grid-template-columns: 1fr; }
+      .header-inner, .nav-inner, main { padding-left: 16px; padding-right: 16px; }
+    }
+
+    /* Sample Selector Pills */
+    .sample-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
     .sample-btn {
-      background: var(--elevated); color: #cbd5e1; border: 1px solid var(--line);
-      border-radius: 6px; padding: 6px 11px; font-size: 12px; cursor: pointer;
+      background: var(--bg); color: var(--text-secondary);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
     }
-    .sample-btn:hover, .sample-btn.selected { border-color: var(--accent); color: #fff; background: rgba(56,189,248,.12); }
+    .sample-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .sample-btn.selected {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+    }
 
+    label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 10px; margin-bottom: 5px; }
+    label.first { margin-top: 0; }
     textarea, input, select {
-      width: 100%; background: #0a0d12; color: var(--text);
-      border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
-      font-family: Consolas, ui-monospace, monospace; font-size: 12.5px; margin-top: 6px;
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 9px 11px; font-family: var(--font-mono); font-size: 12.5px;
+      transition: border-color var(--dur-fast) ease;
     }
-    label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
-    button.primary {
-      background: #0284c7; color: #fff; border: none; border-radius: 7px;
-      padding: 9px 16px; font-weight: 600; cursor: pointer; margin-top: 12px; font-size: 13px;
-    }
-    button.primary:hover { background: #0369a1; }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--primary); }
 
-    /* Visual HSMS Byte Field Grid */
-    .kv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    .kv {
-      background: #0d1117; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 36px; padding: 0 15px; border-radius: 8px;
+      font-family: inherit; font-size: 13px; font-weight: 500;
+      cursor: pointer; border: 1px solid transparent; margin-top: 12px;
+      transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
     }
-    .kv .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kv .v { font-size: 15px; font-weight: 700; font-family: Consolas, monospace; margin-top: 3px; color: var(--text); }
-    .kv.alarm { border-color: rgba(255,69,58,.55); background: rgba(255,69,58,.08); }
-    .kv.alarm .v { color: #ff6961; }
-    .kv.ok .v { color: var(--ok); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); }
+    .btn-primary:hover { opacity: 0.9; }
 
+    /* Flag Strip */
     .flag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .pill {
-      font-size: 11.5px; padding: 3px 9px; border-radius: 5px;
-      font-family: Consolas, monospace; font-weight: 700;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border);
     }
-    .pill.CRITICAL { background: rgba(255,69,58,.18); color: #ff6961; border: 1px solid rgba(255,69,58,.5); }
-    .pill.WARNING { background: rgba(255,159,10,.15); color: #ffb340; border: 1px solid rgba(255,159,10,.45); }
-    .pill.INFO { background: rgba(48,209,88,.14); color: #5ce67e; border: 1px solid rgba(48,209,88,.4); }
+    .pill.CRITICAL { background: var(--alarm-bg); color: #fca5a5; border-color: var(--alarm-border); }
+    .pill.WARNING { background: var(--warn-bg); color: #fcd34d; border-color: var(--warn-border); }
+    .pill.INFO { background: var(--ok-bg); color: #6ee7b7; border-color: var(--ok-border); }
+
+    .alarm-banner {
+      display: none;
+      background: var(--alarm-bg); border: 1px solid var(--alarm-border);
+      border-radius: 8px; padding: 10px 13px; margin-bottom: 12px;
+      font-size: 13px; color: #fecaca;
+    }
+
+    /* Unified 4-Column Protocol Field Strip (Zero Nested Cards) */
+    .kv-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border); border-radius: 9px;
+      background: var(--bg); overflow: hidden; margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .kv-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kv-cell { padding: 10px 12px; border-right: 1px solid var(--border); }
+    .kv-cell:last-child { border-right: none; }
+    .kv-k { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+    .kv-v {
+      margin-top: 3px; font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+      color: var(--text); font-variant-numeric: tabular-nums;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .kv-v.alarm { color: #f87171; }
+    .kv-v.ok { color: var(--ok); }
 
     .secs-tree {
-      background: #0a0d12; border: 1px solid var(--line); border-radius: 8px;
-      padding: 12px; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.65;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 13px 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65;
     }
-    .secs-node { padding-left: 14px; border-left: 1px dashed #30363d; margin-top: 3px; }
-    .secs-type { color: #7dd3fc; font-weight: 700; }
-    .secs-val { color: #a5d6ff; }
-    .alarm-banner {
-      background: rgba(255,69,58,.1); border: 1px solid rgba(255,69,58,.4);
-      border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #fecaca;
+    .secs-node { padding-left: 16px; border-left: 1px solid var(--border); margin-top: 3px; }
+    .secs-type { color: var(--code-type); font-weight: 600; }
+    .secs-val { color: var(--code-val); }
+
+    .safety-note {
+      margin-top: 14px; padding: 11px 13px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      font-size: 12.5px; color: var(--text-secondary);
     }
-    .safety-box {
-      background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.35);
-      border-radius: 8px; padding: 11px 13px; margin-top: 10px; font-size: 12.5px; color: #bae6fd;
-    }
+    .safety-note strong { color: var(--text); }
+
     pre {
-      background: #0a0d12; border: 1px solid var(--line); border-radius: 8px;
-      padding: 11px; overflow: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap; color: #c9d1d9;
+      margin-top: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 12px 13px; overflow: auto; font-family: var(--font-mono);
+      font-size: 12px; line-height: 1.55; white-space: pre-wrap; color: var(--text-secondary);
     }
+
+    .table-wrap { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    tr:last-child td { border-bottom: none; }
+    th { background: var(--surface-subtle); color: var(--text-muted); font-weight: 600; }
+    tbody tr:hover { background: var(--surface-hover); }
+
+    .cause-item {
+      padding: 11px 13px; border: 1px solid var(--border);
+      background: var(--bg); border-radius: 8px; margin-bottom: 8px;
+    }
+
+    /* Sonner Toast */
+    .toast-region {
+      position: fixed; right: 20px; bottom: 20px; z-index: 100;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 9px;
+      background: var(--primary); color: var(--primary-fg);
+      font-size: 13px; font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0; transform: translateY(100%) scale(0.96);
+      transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <div>
-        <h1>SEMI EAP / MES 产线报文诊断与追溯控制台</h1>
-        <div class="sub">Deterministic Protocol Engine (SEMI E37 / E5) · Traceability · AI Anomaly Triage</div>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+        </div>
+        <div>
+          <h1>SEMI EAP / MES 产线报文诊断与追溯控制台</h1>
+          <div class="sub">Deterministic Protocol Engine (SEMI E37 / E5) · Traceability · AI Anomaly Triage</div>
+        </div>
       </div>
-    </div>
-    <div class="telemetry">
-      <span class="chip safe">RULE ENGINE: ONLINE</span>
-      <span class="chip lock">AI AUTO-CONTROL: LOCKED OFF</span>
-      <span class="chip brand-badge" id="editionBadge">Antigravity Edition v1.1</span>
+      <div class="status-bar">
+        <span class="st-item"><span class="st-dot ok"></span>RULE ENGINE: ONLINE</span>
+        <span class="st-sep"></span>
+        <span class="st-item"><span class="st-dot warn"></span>AI AUTO-CONTROL: LOCKED OFF</span>
+        <span class="ver-badge" id="editionBadge">Antigravity v2.0</span>
+      </div>
     </div>
   </header>
 
-  <nav class="nav">
-    <button class="tab active" onclick="switchTab('eap', this)">01 · EAP 协议拆包诊断</button>
-    <button class="tab" onclick="switchTab('trace', this)">02 · MES 反向追溯 & 防漏站</button>
-    <button class="tab" onclick="switchTab('triage', this)">03 · AI 异常初筛 & 案例沉淀</button>
-    <button class="tab" onclick="switchTab('cases', this)">04 · 历史故障案例库</button>
+  <nav class="nav-bar" aria-label="控制台功能切换">
+    <div class="nav-inner">
+      <button class="tab active" type="button" onclick="switchTab('eap', this)">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+        <span>EAP 协议拆包诊断</span>
+      </button>
+      <button class="tab" type="button" onclick="switchTab('trace', this)">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>
+        <span>MES 反向追溯 &amp; 防漏站</span>
+      </button>
+      <button class="tab" type="button" onclick="switchTab('triage', this)">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span>AI 异常初筛 &amp; 案例沉淀</span>
+      </button>
+      <button class="tab" type="button" onclick="switchTab('cases', this)">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>历史故障案例库</span>
+      </button>
+    </div>
   </nav>
 
   <main>
-    <!-- Tab 1 -->
+    <!-- Tab 1: EAP -->
     <section id="tab-eap" class="panel active">
-      <div class="card">
-        <div class="card-title">
-          <span>现场仿真报文 / 异常日志快捷载入</span>
-          <span style="font-family:Consolas,monospace;font-size:11px;color:#7dd3fc;">SEMI E37 10-Byte Header + SEMI E5 Binary Tree</span>
+      <div class="surface-box">
+        <div class="section-head">
+          <span class="section-title">现场仿真报文 / 异常日志快捷载入</span>
+          <span class="section-spec">SEMI E37 10-Byte Header + SEMI E5 Binary Tree</span>
         </div>
         <div class="sample-bar" id="sampleButtons"></div>
 
         <div class="grid-2">
           <div>
-            <label style="margin-top:0;">原始 HSMS 十六进制帧 / EAP 文本日志</label>
+            <label class="first" for="eapRaw">原始 HSMS 十六进制帧 / EAP 文本日志</label>
             <textarea id="eapRaw" rows="6"></textarea>
-            <button class="primary" onclick="runEapParse()">执行确定性协议拆包（规则引擎）</button>
-            <div class="safety-box" style="margin-top:14px;">
-              <b>确定性红线说明：</b>帧长度校验、HSMS 字节偏移、T3/T6 超时与 S5F1 告警置位 100% 由规则引擎判定，不经过大模型，杜绝协议误判。
+            <button class="btn btn-primary" type="button" onclick="runEapParse(true)">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span>执行确定性协议拆包（规则引擎）</span>
+            </button>
+            <div class="safety-note">
+              <strong>确定性红线：</strong>帧长度校验、HSMS 字节偏移、T3/T6 超时与 S5F1 告警置位 100% 由规则引擎判定，不经过大模型，杜绝协议误判。
             </div>
           </div>
 
           <div>
             <div class="flag-row" id="eapBadges"></div>
-            <div id="alarmBanner" class="alarm-banner" style="display:none;"></div>
-            <div class="kv-grid" id="hsmsKvGrid"></div>
-            <div class="card-title" style="margin-bottom:6px;">
-              <span>SECS-II 递归消息体结构（SEMI E5）</span>
+            <div id="alarmBanner" class="alarm-banner"></div>
+            <div class="kv-strip" id="hsmsKvGrid"></div>
+            <div class="section-head" style="margin-bottom:8px;">
+              <span class="section-title" style="font-size:13px;">SECS-II 递归消息体结构（SEMI E5）</span>
             </div>
             <div class="secs-tree" id="secsTree">等待解析...</div>
           </div>
@@ -196,79 +342,96 @@
       </div>
     </section>
 
-    <!-- Tab 2 -->
+    <!-- Tab 2: Trace -->
     <section id="tab-trace" class="panel">
       <div class="grid-eq">
-        <div class="card">
-          <div class="card-title"><span>不良芯片全链路反向追溯</span></div>
-          <label>输入芯片号（例如 DIE-2026-00012 或埋有漏站的 DIE-2026-00025）</label>
+        <div class="surface-box">
+          <div class="section-head"><span class="section-title">不良芯片全链路反向追溯</span></div>
+          <label class="first" for="traceDieId">输入芯片号（例如 DIE-2026-00012 或埋有漏站的 DIE-2026-00025）</label>
           <input id="traceDieId" value="DIE-2026-00025" />
-          <button class="primary" onclick="runTrace()">一键反向追溯</button>
-          <pre id="traceOut" style="margin-top:12px;">点击按钮查看工单→批次→过站时间轴与关联机台告警...</pre>
+          <button class="btn btn-primary" type="button" onclick="runTrace()">一键反向追溯</button>
+          <pre id="traceOut">点击按钮查看工单 → 批次 → 过站时间轴与关联机台告警...</pre>
         </div>
-        <div class="card">
-          <div class="card-title"><span>MES 防漏站 / 跳站强拦截演练</span></div>
-          <label>批次号（LOT-2026-C02 尚未完成前置工序）</label>
+        <div class="surface-box">
+          <div class="section-head"><span class="section-title">MES 防漏站 / 跳站强拦截演练</span></div>
+          <label class="first" for="trackLotId">批次号（LOT-2026-C02 尚未完成前置工序）</label>
           <input id="trackLotId" value="LOT-2026-C02" />
-          <label>尝试进入工序</label>
+          <label for="trackStep">尝试进入工序</label>
           <select id="trackStep">
             <option value="DIE_ATTACH">DIE_ATTACH (第 1 站 - 合法)</option>
             <option value="MOLDING" selected>MOLDING (第 3 站 - 跳站必拦截)</option>
             <option value="ATE_TEST">ATE_TEST (第 4 站 - 跳站必拦截)</option>
           </select>
-          <label>机台号</label>
+          <label for="trackEqp">机台号</label>
           <input id="trackEqp" value="MOLD-01" />
-          <button class="primary" onclick="runTrack()">提交过站请求</button>
-          <pre id="trackOut" style="margin-top:12px;">点击测试确定性防呆网关...</pre>
+          <button class="btn btn-primary" type="button" onclick="runTrack()">提交过站请求</button>
+          <pre id="trackOut">点击测试确定性防呆网关...</pre>
         </div>
       </div>
     </section>
 
-    <!-- Tab 3 -->
+    <!-- Tab 3: Triage -->
     <section id="tab-triage" class="panel">
-      <div class="card">
+      <div class="surface-box">
         <div class="grid-eq">
           <div>
-            <div class="card-title"><span>AI 异常初筛（规则红线 + 历史案例 RAG）</span></div>
-            <label>异常报文 / 告警日志</label>
+            <div class="section-head"><span class="section-title">AI 异常初筛（规则红线 + 历史案例 RAG）</span></div>
+            <label class="first" for="rawInput">异常报文 / 告警日志</label>
             <textarea id="rawInput" rows="4"></textarea>
-            <label>机台号（可选）</label><input id="eqpInput" placeholder="WB-01 / ATE-03" />
-            <label>关联芯片号（可选，串联 MES 上下文）</label><input id="dieInput" placeholder="DIE-2026-00012" />
-            <button class="primary" onclick="runTriage()">运行 AI 异常初筛</button>
+            <label for="eqpInput">机台号（可选）</label><input id="eqpInput" placeholder="WB-01 / ATE-03" />
+            <label for="dieInput">关联芯片号（可选，串联 MES 上下文）</label><input id="dieInput" placeholder="DIE-2026-00012" />
+            <button class="btn btn-primary" type="button" onclick="runTriage()">运行 AI 异常初筛</button>
           </div>
           <div>
-            <div class="card-title"><span>现场故障一键沉淀（反哺给下一条产线）</span></div>
-            <label>告警码</label><input id="cCode" value="ALM_WB_5099" />
-            <label>机台类型</label><input id="cType" value="WIRE_BONDER" />
-            <label>现场现象</label><input id="cSym" value="焊线机温控模块漂移触发 S5F1" />
-            <label>确认根因</label><input id="cRoot" value="加热块热电偶接触松动导致温度采样跳变" />
-            <label>标准 SOP</label><input id="cSop" value="停机紧固热电偶端子并红外测温枪复核" />
-            <button class="primary" onclick="addCase()">人工确认并沉淀进知识库</button>
+            <div class="section-head"><span class="section-title">现场故障一键沉淀（反哺给下一条产线）</span></div>
+            <label class="first" for="cCode">告警码</label><input id="cCode" value="ALM_WB_5099" />
+            <label for="cType">机台类型</label><input id="cType" value="WIRE_BONDER" />
+            <label for="cSym">现场现象</label><input id="cSym" value="焊线机温控模块漂移触发 S5F1" />
+            <label for="cRoot">确认根因</label><input id="cRoot" value="加热块热电偶接触松动导致温度采样跳变" />
+            <label for="cSop">标准 SOP</label><input id="cSop" value="停机紧固热电偶端子并红外测温枪复核" />
+            <button class="btn btn-primary" type="button" onclick="addCase()">人工确认并沉淀进知识库</button>
             <div id="addCaseMsg" style="margin-top:8px;color:var(--ok);font-size:12.5px;"></div>
           </div>
         </div>
       </div>
-      <div class="card" id="triageResult" style="display:none;">
-        <div class="card-title"><span>AI 初筛结论（ai_allowed_to_control_equipment = false）</span></div>
+
+      <div class="surface-box" id="triageResult" style="display:none;">
+        <div class="section-head"><span class="section-title">AI 初筛结论（ai_allowed_to_control_equipment = false）</span></div>
         <div id="aiSummary" style="margin-bottom:10px;"></div>
         <div id="aiCauses"></div>
-        <div class="safety-box" id="safetyBox"></div>
+        <div class="safety-note" id="safetyBox"></div>
       </div>
     </section>
 
-    <!-- Tab 4 -->
+    <!-- Tab 4: Cases -->
     <section id="tab-cases" class="panel">
-      <div class="card">
-        <div class="card-title"><span>历史故障案例库（告警码精确 + FTS5 + 中文 2-gram 混合检索）</span></div>
-        <table>
-          <thead><tr><th>ID</th><th>告警码</th><th>机台类型</th><th>现象与根因</th><th>确认人</th></tr></thead>
-          <tbody id="caseTable"></tbody>
-        </table>
+      <div class="surface-box">
+        <div class="section-head"><span class="section-title">历史故障案例库（告警码精确 + FTS5 + 中文 2-gram 混合检索）</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>告警码</th><th>机台类型</th><th>现象与根因</th><th>确认人</th></tr></thead>
+            <tbody id="caseTable"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
 
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
   <script>
+    const ICON_OK = '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    function showToast(msg) {
+      const box = document.getElementById('toastRegion');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `${ICON_OK}<span>${msg}</span>`;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 240); }, 2200);
+    }
+
     function switchTab(name, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -278,10 +441,10 @@
     }
 
     function renderSecsNode(node) {
-      if (!node) return '<span style="color:#8b949e">无二进制 SECS-II 消息体（控制帧或纯文本日志）</span>';
+      if (!node) return '<span style="color:var(--text-muted)">无二进制 SECS-II 消息体（控制帧或纯文本日志）</span>';
       if (node.format === 'L') {
         const children = (node.value || []).map(c => `<div class="secs-node">${renderSecsNode(c)}</div>`).join('');
-        return `<span class="secs-type">&lt;L[${(node.value||[]).length}]&gt;</span>${children}`;
+        return `<span class="secs-type">&lt;L[${(node.value || []).length}]&gt;</span>${children}`;
       }
       return `<span class="secs-type">&lt;${node.format}&gt;</span> <span class="secs-val">${JSON.stringify(node.value)}</span>`;
     }
@@ -293,6 +456,7 @@
       box.innerHTML = '';
       samples.forEach((s, idx) => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'sample-btn' + (idx === 0 ? ' selected' : '');
         b.textContent = s.title;
         b.onclick = () => {
@@ -302,7 +466,7 @@
           document.getElementById('rawInput').value = s.payload;
           document.getElementById('eqpInput').value = s.eqp_id || '';
           document.getElementById('dieInput').value = s.die_id || '';
-          runEapParse();
+          runEapParse(true);
         };
         box.appendChild(b);
       });
@@ -311,36 +475,37 @@
         document.getElementById('rawInput').value = samples[0].payload;
         document.getElementById('eqpInput').value = samples[0].eqp_id;
         document.getElementById('dieInput').value = samples[0].die_id;
-        runEapParse();
+        runEapParse(false);
       }
     }
 
-    async function runEapParse() {
+    async function runEapParse(notify = false) {
       const res = await fetch('/api/eap/parse', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({raw_input: document.getElementById('eapRaw').value})
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raw_input: document.getElementById('eapRaw').value })
       });
       const eap = await res.json();
       document.getElementById('eapBadges').innerHTML =
         `<span class="pill ${eap.severity}">${eap.severity}</span>` +
-        `<span class="pill ${eap.is_valid?'INFO':'CRITICAL'}">${eap.is_valid?'FRAME VALID':'FRAME INVALID'}</span>` +
+        `<span class="pill ${eap.is_valid ? 'INFO' : 'CRITICAL'}">${eap.is_valid ? 'FRAME VALID' : 'FRAME INVALID'}</span>` +
         (eap.rule_flags || []).map(f => `<span class="pill WARNING">${f}</span>`).join('');
 
       const ab = document.getElementById('alarmBanner');
       if (eap.alarm_code || eap.alarm_text) {
         ab.style.display = 'block';
-        ab.innerHTML = `<b>告警识别：</b><code>${eap.alarm_code || 'N/A'}</code> — ${eap.alarm_text || eap.sf_description}`;
+        ab.innerHTML = `<strong>告警识别：</strong><code>${eap.alarm_code || 'N/A'}</code> — ${eap.alarm_text || eap.sf_description}`;
       } else {
         ab.style.display = 'none';
       }
 
       document.getElementById('hsmsKvGrid').innerHTML = `
-        <div class="kv ${eap.severity==='CRITICAL'?'alarm':''}"><div class="k">SxFy 指令</div><div class="v">${eap.sf_code || '-'}</div></div>
-        <div class="kv"><div class="k">SType / 方向</div><div class="v">${eap.stype || eap.direction}</div></div>
-        <div class="kv"><div class="k">Session / W-Bit</div><div class="v">${eap.session_id ?? '-'} / ${eap.w_bit===null?'-':(eap.w_bit?'W=1':'W=0')}</div></div>
-        <div class="kv ${eap.alarm_code?'alarm':'ok'}"><div class="k">System / Alarm</div><div class="v" style="font-size:13px">${eap.alarm_code || eap.system_bytes || 'OK'}</div></div>
+        <div class="kv-cell"><div class="kv-k">SxFy 指令</div><div class="kv-v ${eap.severity === 'CRITICAL' ? 'alarm' : ''}">${eap.sf_code || '-'}</div></div>
+        <div class="kv-cell"><div class="kv-k">SType / 方向</div><div class="kv-v">${eap.stype || eap.direction}</div></div>
+        <div class="kv-cell"><div class="kv-k">Session / W-Bit</div><div class="kv-v">${eap.session_id ?? '-'} / ${eap.w_bit === null ? '-' : (eap.w_bit ? 'W=1' : 'W=0')}</div></div>
+        <div class="kv-cell"><div class="kv-k">System / Alarm</div><div class="kv-v ${eap.alarm_code ? 'alarm' : 'ok'}" style="font-size:12.5px;padding-top:2px;">${eap.alarm_code || eap.system_bytes || 'OK'}</div></div>
       `;
       document.getElementById('secsTree').innerHTML = renderSecsNode(eap.secs_body);
+      if (notify) showToast(`规则引擎拆包完成：${eap.sf_code || eap.severity}`);
     }
 
     async function runTriage() {
@@ -350,26 +515,28 @@
         die_id: document.getElementById('dieInput').value || null,
       };
       const res = await fetch('/api/ai/triage', {
-        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       const data = await res.json();
       document.getElementById('triageResult').style.display = 'block';
       const ai = data.ai_triage;
       document.getElementById('aiSummary').textContent = `[${ai.mode}] ${ai.summary}`;
       document.getElementById('aiCauses').innerHTML = (ai.top_root_causes || []).map((c, i) =>
-        `<div style="padding:10px;border:1px solid #283142;background:#0d1117;border-radius:8px;margin-bottom:8px;">
-          <b>Top ${i+1} (${Math.round((c.confidence||0)*100)}%)</b>: ${c.cause}<br/>
-          <span style="color:#8b949e;font-size:12px;">依据：${c.evidence}</span>
+        `<div class="cause-item">
+          <strong>Top ${i + 1} (${Math.round((c.confidence || 0) * 100)}%)</strong>: ${c.cause}<br/>
+          <span style="color:var(--text-muted);font-size:12px;">依据：${c.evidence}</span>
         </div>`
-      ).join('') + '<div style="font-size:13px;margin-top:8px;"><b>建议核查步骤：</b><ul style="padding-left:18px;margin-top:4px;">' +
+      ).join('') + '<div style="font-size:13px;margin-top:8px;"><strong>建议核查步骤：</strong><ul style="padding-left:18px;margin-top:4px;">' +
         (ai.recommended_checks || []).map(s => `<li>${s}</li>`).join('') + '</ul></div>';
       document.getElementById('safetyBox').textContent = ai.safety_boundary || '';
+      showToast('AI 异常初筛完成');
     }
 
     async function runTrace() {
       const id = document.getElementById('traceDieId').value.trim();
       const res = await fetch('/api/mes/trace/' + encodeURIComponent(id));
       document.getElementById('traceOut').textContent = JSON.stringify(await res.json(), null, 2);
+      showToast(`已完成 ${id} 全链路追溯`);
     }
 
     async function runTrack() {
@@ -380,16 +547,17 @@
         action: 'TRACK_OUT', result: 'PASS',
       };
       const res = await fetch('/api/mes/track', {
-        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       document.getElementById('trackOut').textContent = JSON.stringify(await res.json(), null, 2);
+      showToast(res.ok ? '过站校验通过' : '跳站/漏站已被防呆网关拦截');
     }
 
     async function loadCases() {
       const res = await fetch('/api/knowledge/cases');
       const rows = await res.json();
       document.getElementById('caseTable').innerHTML = rows.map(r =>
-        `<tr><td>#${r.id}</td><td><code>${r.alarm_code}</code></td><td>${r.eqp_type}</td><td><b>${r.symptom}</b><br/><span style="color:#8b949e">${r.root_cause}</span></td><td>${r.confirmed_by}</td></tr>`
+        `<tr><td>#${r.id}</td><td><code>${r.alarm_code}</code></td><td>${r.eqp_type}</td><td><strong>${r.symptom}</strong><br/><span style="color:var(--text-muted)">${r.root_cause}</span></td><td>${r.confirmed_by}</td></tr>`
       ).join('');
     }
 
@@ -400,13 +568,14 @@
         symptom: document.getElementById('cSym').value,
         root_cause: document.getElementById('cRoot').value,
         sop_steps: document.getElementById('cSop').value,
-        confirmed_by: 'FDE-Antigravity-v1.1',
+        confirmed_by: 'FDE-Antigravity-v2.0',
       };
       const res = await fetch('/api/knowledge/cases', {
-        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       const created = await res.json();
-      document.getElementById('addCaseMsg').textContent = `✅ 已成功沉淀案例 #${created.id} (${created.alarm_code})，立即生效！`;
+      document.getElementById('addCaseMsg').textContent = `已成功沉淀案例 #${created.id} (${created.alarm_code})，立即生效。`;
+      showToast(`案例 #${created.id} 已沉淀入库`);
     }
 
     loadSamples();

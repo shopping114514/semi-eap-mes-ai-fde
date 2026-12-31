@@ -32,14 +32,14 @@ flowchart LR
 
 ## 运行效果预览与 UI 优化前后对比
 
-> **设计调性**：参考 **Palantir Foundry / ISA-101 工业控制室 HMI** 规范，从 v1.0 开发者 raw JSON 调试台迭代为面向一线产线工程师的深炭灰诊断控制台。
-> - **视觉分层**：用深炭灰多层级表面替代纯黑/高亮刺眼配色，顶部常驻规则引擎在线状态与 `AI AUTO-CONTROL: LOCKED OFF` 安全锁标识；
-> - **去 raw JSON 化**：将 HSMS 10 字节头拆解为 4 张结构化指标卡（指令、方向、Session/W-Bit、告警码），配合语法高亮的 SECS-II `<L[3]>` 递归消息树；
-> - **语义色彩克制**：仅在 `CRITICAL` 告警和异常红线处使用警示红/琥珀色，提升产线高压排障时的第一眼信噪比。
+> **v2.1 升级说明（基于 17 库四步法 UI 设计工作流）**：
+> 1. **审美定调（`ui-ux-pro-max` + `taste-skill`）**：升级为深曜黑工业运维控制台（`#09090B` / `#111113` / `#27272A`），顶栏采用克制内联状态指示点（去除发光光晕与彩色边框药丸堆叠），主按钮改用高对比纯白工业操作键。
+> 2. **去嵌套与协议可读性（`impeccable` + `Lucide`）**：将 4 个带红框的嵌套协议小卡片重构为一体化 4 栏协议字段条（1px 细线分隔），配合清晰着色的 SECS-II `<L[3]>` 递归树与统一 `1.65px` Lucide 线性图标。
+> 3. **微交互与真机验收（`emil-design-eng` + `Sonner` + `Playwright`）**：接入 `cubic-bezier(0.23, 1, 0.32, 1)` 缓动曲线与右下角 Sonner 轻提示；经 Playwright 真机校验桌面端与移动端零横向溢出。
 
-| 优化前（v1.0 MVP 调试台） | 优化后（v2.0 工业控制室 HMI 风格） |
+| 优化前（v1.0 MVP 调试台） | 优化后（v2.1 工业运维控制台） |
 | :---: | :---: |
-| ![Before v1.0](docs/screenshots/demo_v1_before.png) | ![After v2.0](docs/screenshots/demo.png) |
+| ![Before v1.0](docs/screenshots/demo_v1_before.png) | ![After v2.1](docs/screenshots/demo.png) |
 
 ## 快速开始
 
